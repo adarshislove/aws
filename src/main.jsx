@@ -5,5 +5,5 @@ import { setThemeClass, Theme } from '@cloudscape-design/global-styles';
 import App from './App.jsx';
 import './console.css';
 
-setThemeClass(Theme.VisualRefresh);
+setThemeClass(Theme.OneTheme);
 createRoot(document.getElementById('root')).render(<App />);
