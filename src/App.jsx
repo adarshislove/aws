@@ -4,7 +4,8 @@ import {
 } from '@cloudscape-design/components';
 import { applyMode, applyDensity, Mode, Density } from '@cloudscape-design/global-styles';
 import { defaultRegion, initialFavorites, initialRecent, regionKey, regions, seed, services, url } from './catalog';
-import { ConsoleContext, Dialog, usePreference } from './state';
+import { ConsoleContext, Dialog, PreferenceOwner, usePreference } from './state';
+import './console.css';
 import { Navigation, Footer, Directory } from './Navigation';
 import { Dashboard, Report } from './Dashboard';
 import Resources from './Resources';
@@ -17,7 +18,13 @@ function readRoute() {
   return { id: id==='services' ? 'services' : 'home' };
 }
 
-export default function App() {
+export default function App({profile, signOut}) {
+  return <PreferenceOwner.Provider value={profile?.id}>
+    <Console profile={profile} signOut={signOut}/>
+  </PreferenceOwner.Provider>;
+}
+
+function Console({profile,signOut}) {
   const [route,setRoute]=useState(readRoute);
   const {id,name}=route;
   const service=services[id];
@@ -37,6 +44,11 @@ export default function App() {
     applyMode(dark?Mode.Dark:Mode.Light);
     applyDensity(compact?Density.Compact:Density.Comfortable);
     document.documentElement.style.colorScheme=dark?'dark':'light';
+    return ()=>{
+      applyMode(Mode.Light);
+      applyDensity(Density.Comfortable);
+      document.documentElement.style.colorScheme='light';
+    };
   },[dark,compact]);
   useEffect(()=>{
     const handle=()=>{setRoute(readRoute());open(null);setTools(false);window.scrollTo(0,0);};
@@ -71,7 +83,7 @@ export default function App() {
   const help=(text='')=>{setInfo(text);setTools(true);};
   const toggleFavorite=key=>setFavorites(old=>old.includes(key)?old.filter(k=>k!==key):[...old,key]);
   const ctx={db,change,region,switchRegion,favorites,toggleFavorite,recent,dark,setDark,compact,setCompact,
-    notify,open,go,help,route};
+    notify,open,go,help,route,profile,signOut};
   const home={text:'Console Home',href:'#home'}, all={text:'All services',href:'#services'};
   const section={text:title,href:url(id)};
   const links=[home,all].map(item=>({...item,type:'link'}));

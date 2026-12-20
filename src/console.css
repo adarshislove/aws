@@ -67,6 +67,11 @@ body.awsui-dark-mode {
 .nav-spacer { flex: 1; }
 .selector { gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .selector.account { padding-right: 0; }
+.class-name { overflow:hidden; text-overflow:ellipsis; max-width:min(14vw,125px); white-space:nowrap; }
+.class-link { color:#90d2ff; font-weight:700; margin-right:12px; text-decoration:none; white-space:nowrap; }
+.class-link:hover { text-decoration:underline; }
+@media (min-width:741px) { #console-footer .mobile-login { display:none; } }
+@media (max-width:510px) { #console-footer .demo-note { font-size:10px; white-space:normal; line-height:11px; } }
 .region-short, .directory-filter { display: none; }
 .favorites { height: 32px; gap: 16px; background: #202b39; white-space: nowrap; overflow-x: auto; }
 .popup {

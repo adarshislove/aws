@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Autosuggest, Box, Button, Container, Header, Icon, Input, Link, Select, SpaceBetween, StatusIndicator, Toggle } from '@cloudscape-design/components';
 import { useConsole } from './state';
+import { portalUrl } from './portal-url';
 import { regions, services, url, rowsFor } from './catalog';
 
 const catalog=Object.values(services);
@@ -101,7 +102,7 @@ function Shell() {
 const shellConfig={title:'CloudShell · Local simulation',size:'large',content:<Shell/>};
 
 export function Navigation(){
-  const {route,region,switchRegion,favorites,open,help}=useConsole();
+  const {route,region,switchRegion,favorites,open,help,profile,signOut}=useConsole();
   const [menu,setMenu]=useState('');
   const nav=useRef(null);
   useEffect(()=>setMenu(''),[route]);
@@ -130,6 +131,7 @@ export function Navigation(){
       </button>
       <Search done={()=>setMenu('')}/>
       <div className="nav-spacer"/>
+      {!profile&&<a href={portalUrl} className="class-link wide">Student login</a>}
       {utility('CloudShell','command-prompt',()=>popup(shellConfig),'wide')}
       {utility('Notifications','notification',()=>show('notifications'),'wide')}
       {utility('Help & support','support',()=>{setMenu('');help();},'wide')}
@@ -140,17 +142,21 @@ export function Navigation(){
       </button>
       <span className="divider"/>
       <button className="utility selector account" onClick={()=>show('account')} aria-expanded={menu==='account'}>
-        <span>Demo<span className="account-id"> (1234-5678-9012)</span></span><Icon name="caret-down-filled"/>
+        {profile?<span className="class-name">{profile.name}</span>:<span>Demo</span>}<Icon name="caret-down-filled"/>
       </button>
     </nav>
     {!!favorites.length&&<div className="favorites">{favorites.map(k=><ServiceLink id={k} key={k} small/>)}</div>}
     {menu&&<div className={'popup '+menu}>
-      <div className="popup-title"><Header variant="h2">{{services:'Services',regions:'Regions',account:'Demo account',notifications:'Notifications'}[menu]}</Header>
+      <div className="popup-title"><Header variant="h2">{{services:'Services',regions:'Regions',account:profile?'Classroom account':'Demo account',notifications:'Notifications'}[menu]}</Header>
         <Button variant="icon" ariaLabel="Close menu" iconName="close" onClick={()=>setMenu('')}/></div>
       {menu==='services'&&<Directory menu/>}
       {menu==='regions'&&Object.entries(regions).map(([key,label])=><button key={key} aria-current={key===region} className="menu-item" onClick={()=>{switchRegion(key);setMenu('');}}>{label}<span>{key}</span></button>)}
       {menu==='notifications'&&<SpaceBetween size="m"><StatusIndicator>No active notifications</StatusIndicator><Link href="#health" onFollow={()=>setMenu('')}>AWS Health Dashboard</Link></SpaceBetween>}
       {menu==='account'&&<div onClick={()=>setMenu('')}><p>Stratus Desk · Independent simulation</p>
+        {profile?<><b>{profile.name}</b>
+          {profile.is_admin&&<a href="#admin" className="menu-item">Student sign-in history</a>}
+          <button className="menu-item" onClick={signOut}>Sign out</button></>:
+          <a href={portalUrl} className="menu-item">Student login</a>}
         <a className="menu-item" href="#organizations">AWS Organizations</a>
         <a className="menu-item" href="#billing">Billing and Cost Management</a>
         <a className="menu-item" href="#support">Support</a>
@@ -162,15 +168,16 @@ export function Navigation(){
 }
 
 export function Footer() {
-  const {open}=useConsole();
+  const {open,profile,signOut}=useConsole();
   return <footer id="console-footer">
     <button onClick={()=>open(shellConfig)}><Icon name="command-prompt"/> CloudShell</button>
     <a className="optional" href="https://aws.amazon.com/developer/tools/" target="_blank" rel="noreferrer">Agent Toolkit for AWS</a>
-    <a href="https://github.com/adarshislove/aws/issues" target="_blank" rel="noreferrer">Feedback</a>
+    {profile?<button onClick={signOut}>Sign out</button>:<button className="mobile-login" onClick={()=>location.assign(portalUrl)}>Student login</button>}
+    <a className="optional" href="https://github.com/adarshislove/aws/issues" target="_blank" rel="noreferrer">Feedback</a>
     <a className="optional" href="https://aws.amazon.com/console/mobile/" target="_blank" rel="noreferrer">Console Mobile App</a>
     <span className="nav-spacer"/>
     <span className="demo-note">Stratus Desk · Unofficial AWS demo</span>
-    <button className="optional" onClick={()=>open({title:'Privacy',content:'Resource data stays in this tab. This demo does not request or store AWS credentials.'})}>Privacy</button>
+    <button className="optional" onClick={()=>open({title:'Privacy',content:'Simulated resource data stays in this tab. The classroom stores account names and successful sign-in times in Supabase for the instructor. Never enter AWS credentials.'})}>Privacy</button>
     <button className="optional" onClick={()=>open({title:'Terms',content:'Independent educational simulation. AWS service names and icons belong to their respective owners.'})}>Terms</button>
     <button className="optional" onClick={()=>open({title:'Cookie preferences',content:'This app uses local storage for preferences and sets no advertising or analytics cookies.'})}>Cookie preferences</button>
   </footer>;

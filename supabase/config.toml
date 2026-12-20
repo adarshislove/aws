@@ -1,0 +1,5 @@
+project_id = "stratus-desk"
+
+[functions.register]
+# Registration is pre-login. This endpoint checks the project's publishable key.
+verify_jwt = false

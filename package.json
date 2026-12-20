@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:classroom": "vite --mode classroom",
+    "build:classroom": "vite build --mode classroom --outDir dist-classroom",
+    "test": "node --test",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -13,6 +16,7 @@
     "@cloudscape-design/collection-hooks": "^1.0.113",
     "@cloudscape-design/components": "3.0.1441",
     "@cloudscape-design/global-styles": "^1.0.73",
+    "@supabase/supabase-js": "^2.120.1",
     "aws-icons": "^3.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

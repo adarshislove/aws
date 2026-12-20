@@ -3,9 +3,11 @@ import { Box, Button, Form, FormField, Input, Modal, Select, SpaceBetween, Texta
 import { fields, makeResource, services, rowsFor } from './catalog';
 
 export const ConsoleContext = createContext(null);
+export const PreferenceOwner = createContext(null);
 export const useConsole = () => useContext(ConsoleContext);
 export function usePreference(key, initial) {
-  const storageKey = 'stratus.2.' + key;
+  const owner = useContext(PreferenceOwner);
+  const storageKey = 'stratus.2.' + (owner ? owner + '.' : '') + key;
   const [value, setValue] = useState(() => {
     try { return JSON.parse(localStorage.getItem(storageKey)) ?? initial; }
     catch { return initial; }
